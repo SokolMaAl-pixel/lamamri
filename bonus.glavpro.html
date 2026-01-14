@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расчет премии сотрудника</title>
+    <style>
+        :root {
+            --primary-color: #2196F3;
+            --background-color: #ffffff;
+            --gray-light: #eeeeee;
+            --gray-medium: #aaaaaa; /* Серый цвет для кнопки очистки */
+            --gray-dark: #333333;
+            --border-color: #cccccc;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--background-color);
+            color: var(--gray-dark);
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 4rem auto;
+            padding: 2rem;
+            background-color: var(--background-color);
+            border-radius: 10px;
+            box-shadow: 0 4px 16px var(--shadow-color);
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .field-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            font-size: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            outline: none;
+            transition: border-color 0.2s ease-in-out;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--primary-color);
+        }
+
+        fieldset {
+            border: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        legend {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .radio-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-right: 1rem;
+        }
+
+        input[type="radio"] {
+            appearance: none;
+            width: 1.2em;
+            height: 1.2em;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+            position: relative;
+            vertical-align: middle;
+            cursor: pointer;
+        }
+
+        input[type="radio"]::before {
+            content: '';
+            position: absolute;
+            top: calc(50% - 0.5em);
+            left: calc(50% - 0.5em);
+            width: 1em;
+            height: 1em;
+            border-radius: 50%;
+            background-color: transparent;
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out;
+        }
+
+        input[type="radio"]:checked::before {
+            opacity: 1;
+            background-color: var(--primary-color);
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--background-color);
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.2s ease-in-out;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        /* Серая кнопка очистки формы внизу */
+        button#clear-btn {
+            background-color: var(--gray-light); /* Сделать светло-серым */
+            color: black;
+            margin-top: 1cm; /* Расстояние ~1см между кнопками */
+        }
+
+        .result-container {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background-color: var(--gray-light);
+            border-radius: 10px;
+            box-shadow: inset 0 4px 16px var(--shadow-color);
+        }
+
+        .alert {
+            color: #ff5252;
+            font-weight: bold;
+        }
+
+        @media screen and (max-width: 600px) {
+            .container {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Расчет премии сотрудника</h2>
+
+    <!-- Формы для заполнения основных данных -->
+    <form onsubmit="event.preventDefault(); calculateBonus();">
+        <div class="field-group">
+            <label for="salary">Оклад:</label>
+            <input type="number" id="salary" required placeholder="Введите ваш оклад">
+        </div>
+
+        <div class="field-group">
+            <label for="revenue">Выручка:</label>
+            <input type="number" id="revenue" required placeholder="Ваша выручка за месяц">
+        </div>
+
+        <div class="field-group">
+            <label for="meetings">Количество встреч:</label>
+            <input type="number" id="meetings" required placeholder="Ваше количество встреч">
+        </div>
+
+        <div class="field-group">
+            <label for="month">Месяц:</label>
+            <select id="month" required>
+                <option value="">Выберите месяц...</option>
+                <option value="1">Январь</option>
+                <option value="2">Февраль</option>
+                <option value="3">Март</option>
+                <option value="4">Апрель</option>
+                <option value="5">Май</option>
+                <option value="6">Июнь</option>
+                <option value="7">Июль</option>
+                <option value="8">Август</option>
+                <option value="9">Сентябрь</option>
+                <option value="10">Октябрь</option>
+                <option value="11">Ноябрь</option>
+                <option value="12">Декабрь</option>
+            </select>
+        </div>
+
+        <div class="field-group">
+            <label for="year">Год:</label>
+            <input type="number" id="year" required placeholder="Введите год">
+        </div>
+
+        <!-- Выбор метода оценки настроения -->
+        <fieldset>
+            <legend>Метод оценки настроения:</legend>
+            <div class="radio-label">
+                <input type="radio" name="moodMethod" value="manual" checked>
+                <span>Ручной ввод оценки</span>
+            </div>
+            <div class="radio-label">
+                <input type="radio" name="moodMethod" value="auto">
+                <span>Автоматический опрос</span>
+            </div>
+        </fieldset>
+
+        <!-- Поле для ручного ввода оценки настроения -->
+        <div class="field-group">
+            <label for="moodManual">Оценка настроения (от 1 до 10):</label>
+            <input type="number" min="1" max="10" step="1" id="moodManual" placeholder="От 1 до 10">
+        </div>
+
+        <!-- Кнопка очистки формы внизу -->
+        <button type="reset" id="clear-btn" onclick="clearForm()">Очистить форму</button>
+
+        <!-- Кнопка запуска расчета -->
+        <button type="submit">Рассчитать премию</button>
+    </form>
+
+    <!-- Блок результатов -->
+    <div class="result-container" id="result"></div>
+</div>
+
+<!-- Скрипт для обработки форм и расчета премии -->
+<script>
+    function isWorkDay(date) {
+        const dayOfWeek = date.getDay();
+        return !(dayOfWeek === 0 || dayOfWeek === 6); // исключаем субботу и воскресенье
+    }
+
+    function countWorkingDays(year, month) {
+        const firstDay = new Date(year, month - 1, 1); // первый день месяца
+        const lastDay = new Date(year, month, 0);      // последний день месяца
+        let workingDaysCount = 0;
+    
+        while(firstDay <= lastDay) {
+            if(isWorkDay(firstDay)) {
+                workingDaysCount++;
+            }
+            firstDay.setDate(firstDay.getDate() + 1); // переход на следующий день
+        }
+        return workingDaysCount;
+    }
+
+    // Функция для автоматического расчета настроения
+    function calculateAutoMood() {
+        const questions = [
+            { question: 'Насколько сотрудник проявляет энергичность и вовлеченность?',
+              options: ['1. Заметно устал', '2. Часто отвлекается', '3. Работает средне', '4. Довольно активен', '5. Очень энергичен']
+            },
+            { question: 'Изменилось ли настроение сотрудника за последнее время?',
+              options: ['1. Подавлен', '2. Настроение плохое', '3. Без изменений', '4. Хорошее настроение', '5. Замечательно доволен']
+            },
+            { question: 'Как сотрудник справлялся с возражениями клиентов?',
+              options: ['1. Терялся при возражениях', '2. Справляется плохо', '3. Иногда теряется', '4. Спокойно решает возражения', '5. Всегда убедителен']
+            },
+            { question: 'Какой уровень поддержки сотрудник получал от команды и руководителя?',
+              options: ['1. Никакой поддержки', '2. Почти никакой поддержки', '3. Небольшая поддержка', '4. Достаточная поддержка', '5. Отличная поддержка']
+            },
+            { question: 'Насколько сотрудник удовлетворён своими результатами?',
+              options: ['1. Совсем неудовлетворён', '2. Скорее не удовлетворён', '3. Нейтрален', '4. Довольно удовлетворён', '5. Полностью удовлетворён']
+            }
+        ];
+
+        let moodScore = 0;
+        let allOnes = true; // Флаг для отслеживания, были ли все ответы "1"
+
+        for(let i = 0; i < questions.length; i++) {
+            const answer = prompt(`${questions[i].question}\n\n${questions[i].options.join('\n')}`);
+            moodScore += parseInt(answer, 10);
+            if(parseInt(answer, 10) != 1) {
+                allOnes = false; // Если хотя бы один ответ отличается от "1", меняем флаг
+            }
+        }
+
+        // Если все ответы "1", возвращаем итоговую оценку "1"
+        if(allOnes) {
+            return 1;
+        }
+
+        // Обычное масштабирование оценки
+        const scaledMood = Math.ceil((moodScore / (questions.length * 5)) * 10);
+        return scaledMood;
+    }
+
+    function calculateBonus() {
+        const salary = parseFloat(document.getElementById('salary').value);
+        const revenue = parseFloat(document.getElementById('revenue').value);
+        const meetings = parseInt(document.getElementById('meetings').value);
+        const year = parseInt(document.getElementById('year').value);
+        const month = parseInt(document.getElementById('month').value);
+    
+        if(!salary || !revenue || !meetings || !year || !month) return alert("Заполните все обязательные поля!");
+    
+        // Проверка даты
+        const today = new Date();
+        const enteredDate = new Date(year, month - 1);
+        if(year < 2000 || enteredDate > new Date(today.getFullYear() + 1, today.getMonth())) {
+            return alert("Введена некорректная дата, проверьте данные");
+        }
+    
+        // Метод оценки настроения выбирается вручную или автоматически
+        const methodSelected = document.querySelector('input[name="moodMethod"]:checked');
+        let moodValue;
+    
+        if(methodSelected.value === 'manual'){
+            moodValue = parseInt(document.getElementById('moodManual').value);
+        }else{
+            moodValue = calculateAutoMood(); // Запускаем автоопрос и получаем оценку
+        }
+    
+        // Проверяем валидность оценки настроения
+        if(isNaN(moodValue) || moodValue < 1 || moodValue > 10) return alert("Ошибка при оценке настроения");
+    
+        // Автоматом считаем количество рабочих дней
+        const workdays = countWorkingDays(year, month);
+    
+        // Средняя выручка за месяц
+        const avgRevenue = 500000;
+    
+        let bonus = 0;
+        let resultText = "";
+    
+        if(revenue <= 0){
+            resultText = "Премию считать нельзя, поскольку выручка равна нулю.";
+        } else if(revenue >= avgRevenue){
+            // Если выручка больше или равна среднему значению
+            bonus = salary * 1.5; // доплата к окладу на 50%
+            resultText = "За выполненную работу начисляется повышенная премия.";
+            
+            // Новое сообщение о выгорании
+            if(moodValue < 6) {
+                resultText += "<br/><span class='alert'>Внимание! Риск выгорания сотрудника!</span>";
+            }
+        } else if(meetings >= workdays && revenue / avgRevenue >= 0.7){
+            // Менее 100%, но выше 70% и количество встреч соответствует норме
+            bonus = salary * 0.7; // премия снизилась на 30%
+            resultText = "Премия снижается, поскольку цель по выручке не была выполнена полностью.";
+        } else{
+            // Ни одна из целей не выполнена (выручка и количество встреч)
+            bonus = salary * 0.3; // большое снижение премии
+            resultText = "Значительное снижение премии из-за низкого результата по обоим критериям.";
+        }
+    
+        // Ограничиваем максимальную премию двумя окладами
+        const totalBonus = Math.min(salary + bonus, salary * 2); 
+    
+        document.getElementById('result').innerHTML = `
+            <p class="result-text">${resultText}</p>
+            <p class="result-value"><strong>Сумма премии:</strong> ${totalBonus.toFixed(2)} ₽</p>
+            <p class="result-mood"><strong>Показатель настроения сотрудника:</strong> ${moodValue}/10</p>
+        `;
+    }
+
+    // Функция для очистки формы
+    function clearForm() {
+        document.querySelector('form').reset();
+    }
+</script>
+
+</body>
+</html>
